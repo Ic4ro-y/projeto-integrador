@@ -1,9 +1,16 @@
 const { input, select } = require('@inquirer/prompts');
 
-console.log("=== 📱Sistema de Metas Pessoais ===");
 console.log("Bem-vindo ao sistema de metas pessoais!");
 
 let metas = []
+
+function limparTela() {
+    console.clear();
+}
+
+function mostrarMensagem(mensagem) {
+    console.log(`\n${mensagem}\n`);
+}
 
 async function mostrarMenu() {
     const opcao = await select({
@@ -11,6 +18,7 @@ async function mostrarMenu() {
         choices: [
             { name: "Adicionar nova meta", value: "adicionar" },
             { name: "Mostrar todas as metas", value: "mostrar" },
+            { name: "Marcar metas como cumpridas", value: "marcar" },
             { name: "Sair", value: "sair" }
         ]
     });
@@ -26,6 +34,9 @@ async function executarAcao(opcao) {
         case "mostrar":
             await mostrarMetas();
             break;
+            case "marcar":
+            await marcarMetas();
+            break;
         case "sair":
             console.log("Saindo do sistema. Até mais! 👋🏽");
             break;
@@ -35,11 +46,16 @@ async function executarAcao(opcao) {
 }
 
 async function iniciar() {
+    limparTela();
+    mostrarMensagem("=== 📱Sistema de Metas Pessoais ===");
+
     while (true) {
         const opcao = await mostrarMenu();
 
         if (opcao === "sair") {
             await executarAcao(opcao);
+            limparTela();
+            mostrarMensagem("Até mais! 👋🏽");
             break;
         }
 
@@ -48,7 +64,7 @@ async function iniciar() {
 }
 
 async function adicionarMeta() {
-  let novaMeta = await input({
+  const descricao = await input({
     message: "Digite sua nova meta pessoal:"
   });
 
@@ -57,17 +73,54 @@ async function adicionarMeta() {
     return;
   }
 
+  const novaMeta = {
+    value:descricao,
+    checked:false
+  }
+
   metas.push(novaMeta);
 
   console.log("✅ Meta adicionada com sucesso!");
 }
 
 async function mostrarMetas() {
+    if (metas.length === 0) {
+        mostrarMensagem("Não existe nenhuma meta cadastrada!❌");
+        return;
+    }
+
     console.log("Suas Metas Pessoais:");
     metas.forEach((meta, index) => {
+        const status = meta.checked ? "✔️" : "❌";
       console.log(`${index + 1}. ${meta}`);
     });
 }
+
+
+async function marcarMetas() {
+    if (metas.length === 0) {
+        mostrarMensagem("Não existe nenhuma meta cadastrada!❌");
+        return;
+    }
+
+    const metasSlecionadas = await checkbox({
+        message: "Selecione as metas que você já cumpriu:",
+        choices: metas.map((meta => 
+            ({ name:meta.value,
+                value: meta.value,
+                checked: meta.checked
+            })),
+        )})
+    
+        metasSlecionadas.forEach(metaSelecionada => {
+            const meta = metas.find(m => m.value === metaSelecionada);
+            if (meta) {
+                meta.checked = true;
+            }
+        });
+
+        mostrarMensagem("Metas atualizadas com sucesso! ✅");
+    }
 
 iniciar();
 /*async function main() {
