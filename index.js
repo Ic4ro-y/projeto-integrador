@@ -19,6 +19,8 @@ async function mostrarMenu() {
             { name: "Adicionar nova meta", value: "adicionar" },
             { name: "Mostrar todas as metas", value: "mostrar" },
             { name: "Marcar metas como cumpridas", value: "marcar" },
+            { name: "Mostrar metas abertas", value: "abertas" },
+            { name: "Mostrar metas realizadas", value: "realizadas" },
             { name: "Sair", value: "sair" }
         ]
     });
@@ -36,6 +38,12 @@ async function executarAcao(opcao) {
             break;
             case "marcar":
             await marcarMetas();
+            break;
+            case "abertas":
+            await metasAbertas();
+            break;
+        case "realizadas":
+            await metasRealizadas();
             break;
         case "sair":
             console.log("Saindo do sistema. Até mais! 👋🏽");
@@ -125,10 +133,13 @@ async function marcarMetas() {
     }
 
     async function metasRealizadas() {
-        const realizadas = metas.filter(meta => meta.checked === true);
-        if (realizadas.length === 0) 
-            return
+        const realizadas = metas.filter(meta => meta.checked);
+
+        if (realizadas.length === 0) {
+            mostrarMensagem("Não existem metas realizadas!❌");
+            return;
         }
+
         console.log("Metas Realizadas:");
         realizadas.forEach((meta, index) => {
             console.log(`${index + 1}. ${meta.value}`);
@@ -136,6 +147,16 @@ async function marcarMetas() {
 
         mostrarMensagem(`Parabens Você já concluiu ${realizadas.length} metas! 🎉`);
 
+    }
+
+    async function metasAbertas() {
+        const abertas = metas.filter(meta => !meta.checked);
+
+        if (abertas.length === 0) {
+            mostrarMensagem("Todas as metas foram cumpridas! 🎉");
+            return;
+        }
+    }
 iniciar();
 /*async function main() {
   await adicionarMeta();
