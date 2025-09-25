@@ -156,6 +156,11 @@ async function marcarMetas() {
             mostrarMensagem("Todas as metas foram cumpridas! 🎉");
             return;
         }
+        console.log("Metas Abertas:");
+        abertas.forEach((meta, index) => {
+            console.log(`${index + 1}. ${meta.value}`);
+        });
+        mostrarMensagem(`Você ainda tem ${abertas.length} metas a cumprir! 💪`);
     }
 iniciar();
 /*async function main() {
