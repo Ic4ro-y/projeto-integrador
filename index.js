@@ -68,7 +68,7 @@ async function adicionarMeta() {
     message: "Digite sua nova meta pessoal:"
   });
 
-  if (novaMeta.length === 0) {
+  if (descricao.length === 0) {
     console.log("❌ Meta inválida. Tente novamente.");
     return;
   }
@@ -112,6 +112,8 @@ async function marcarMetas() {
             })),
         )})
     
+        metas.forEach(meta => meta.checked = false);
+
         metasSlecionadas.forEach(metaSelecionada => {
             const meta = metas.find(m => m.value === metaSelecionada);
             if (meta) {
@@ -119,8 +121,20 @@ async function marcarMetas() {
             }
         });
 
-        mostrarMensagem("Metas atualizadas com sucesso! ✅");
+        mostrarMensagem("Não existem metas realizadas!❌");
     }
+
+    async function metasRealizadas() {
+        const realizadas = metas.filter(meta => meta.checked === true);
+        if (realizadas.length === 0) 
+            return
+        }
+        console.log("Metas Realizadas:");
+        realizadas.forEach((meta, index) => {
+            console.log(`${index + 1}. ${meta.value}`);
+        });
+
+        mostrarMensagem(`Parabens Você já concluiu ${realizadas.length} metas! 🎉`);
 
 iniciar();
 /*async function main() {
